@@ -40,11 +40,11 @@ For an F1 fan. Type a question in plain English, such as "who has won the most r
 
 ## 4. How I know these numbers are right
 
-The check cell at the bottom of the notebook ([app.py, cell link]) takes one number the product shows, Lewis Hamilton's total race wins, and computes it a second way. The SQL query counts rows in `results` where `positionOrder = 1` joined to `drivers`. The Python check [describe: loops over / filters the raw data with polars] and counts the same wins. The cell prints both numbers and whether they agree. On the live app: SQL says 106, the Python loop says 106, and they agree.
+The check cell at the bottom of the notebook takes one number the product shows, Lewis Hamilton's total race wins, and computes it a second way. The SQL query counts rows in `results` where `positionOrder = 1` joined to `drivers`. The Python check [describe: loops over / filters the raw data with polars] and counts the same wins. The cell prints both numbers and whether they agree. On the live app: SQL says 106, the Python loop says 106, and they agree.
 
 ## 5. My SQL join and my AI step
 
-**The SQL join** ([app.py, cell link]):
+**The SQL join** :
 
 ```sql
 SELECT d.forename || ' ' || d.surname AS driver, COUNT(*) AS wins
