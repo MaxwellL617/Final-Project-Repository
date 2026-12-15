@@ -286,8 +286,8 @@ def _(DB_DIR, con, csv, mo):
         WHERE r.positionOrder = 1
         GROUP BY d.driverId, d.surname ORDER BY wins DESC LIMIT 1
     """).fetchone()
-    mo.md(f"**Check:** SQL says {_name} has {_count} wins; the Python loop says "
-          f"{max(_wins.values())}. Agree: **{_count == max(_wins.values())}**")
+    #mo.md(f"**Check:** SQL says {_name} has {_count} wins; the Python loop says "
+          #f"{max(_wins.values())}. Agree: **{_count == max(_wins.values())}**")
     return
 
 
