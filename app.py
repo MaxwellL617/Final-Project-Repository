@@ -1,6 +1,6 @@
-
 import marimo
 
+__generated_with = "0.25.1"
 app = marimo.App(width="medium")
 
 
@@ -23,7 +23,18 @@ def _():
         read_only=True,
         config={"enable_external_access": False},
     )
-    return Counter, DB_DIR, LinearRegression, alt, con, csv, duckdb, mo, os, requests
+    return (
+        Counter,
+        DB_DIR,
+        LinearRegression,
+        alt,
+        con,
+        csv,
+        duckdb,
+        mo,
+        os,
+        requests,
+    )
 
 
 @app.cell
@@ -62,7 +73,8 @@ def _(con, duckdb, os, requests):
             },
             timeout=60,
         )
-        response.raise_for_status()
+        if not response.ok:
+            raise RuntimeError(f"OpenRouter {response.status_code}: {response.text}")
         text = response.json()["choices"][0]["message"]["content"]
         return text.replace("```sql", "").replace("```", "").strip()
 
@@ -72,6 +84,7 @@ def _(con, duckdb, os, requests):
         if len(statements) != 1 or statements[0].type != duckdb.StatementType.SELECT:
             raise ValueError("Only a single SELECT query is allowed.")
         return con.execute(statements[0]).fetch_df().head(200)
+
 
     return question_to_sql, run_select
 
@@ -200,7 +213,18 @@ def _(con, mo):
 
 
 @app.cell
-def _(Counter, driver_pick, grid_error, grid_pick, history, mo, model, model_error, track_pick, weights):
+def _(
+    Counter,
+    driver_pick,
+    grid_error,
+    grid_pick,
+    history,
+    mo,
+    model,
+    model_error,
+    track_pick,
+    weights,
+):
     _mine = history[history["driverId"] == driver_pick.value].sort_values("date")
     _sets = {
         "Driver": _mine.tail(20)["finish"],
