@@ -20,7 +20,7 @@ The plan above is kept as originally written. While building, a few things chang
 Built as planned: the AI Question / SQL toggle. The AI turns a plain-English question into a SQL query that the user can read, copy and edit.
 Not built: user login, and the table / natural-language / single-row result toggle. Results are shown as a table.
 Added: a Race story chart (lap-by-lap positions for any race) and a Predict a finish tool (see section 7).
-Tables: besides drivers, results and races, the product also uses lap and circuit data for the Race story and Predict a finish features.
+Tables: the product uses five tables: drivers, races, results, lap_times and status (diagram in section 5). There is no circuits table, so races.circuitId is a plain column.
 2. How to use it
 Product: https://final-project-repository.onrender.com/ (on the free plan it sleeps when idle, so the first visit can take about a minute to wake up)
 Walkthrough video: link to be added when submitted
@@ -36,11 +36,102 @@ Walker, a friend who follows F1, is testing the product before the walkthrough v
 
 4. How I know these numbers are right
 
-The check cell at the bottom of the notebook (app.py) takes one number the product shows, Lewis Hamilton's total race wins, and computes it a second way. The SQL query counts rows in results where positionOrder = 1, joined to drivers. A Python loop then recounts the same wins. The cell prints both numbers and whether they agree. On the live app, SQL says 106, the Python loop says 106, and they agree.
+At the bottom of the product is a section called Why these numbers are correct (app.py, lines 377 to 619). Every time the page opens it runs 15 checks, and each check gets the same number two different ways and compares them:
+
+Row counts (5 checks). Python counts the rows in each CSV file in db/data/, and SQL counts the rows in the matching table. They agree for all five tables, for example 27,568 rows in results.
+Joins keep every row (5 checks). For each line in the diagram in section 5, I count a table's rows before and after joining it to its parent table. For example, results has 27,568 rows before and after joining to drivers, so no result is lost or repeated.
+Most wins (1 check). SQL joins results to drivers and counts rows where positionOrder = 1. A plain Python loop over results.csv and drivers.csv counts the same thing. Both give Lewis Hamilton with 106 wins.
+The race picked in Race story (1 check). The number of lap rows for that race is counted in SQL and in lap_times.csv.
+Predict a finish (3 checks). The three averages in that table (the driver, the starting position, and the driver at this track) are rebuilt from the raw files with plain Python loops, using the same rules as the page.
+
+When every check agrees, the page shows "All 15 checks agree". If any check disagrees, it shows a red warning that says not to trust the numbers.
+
+Limits. Three races between 1951 and 1957 list two winners because drivers shared a car, and the data credits both, so both get the win in my counts. The finishing position in Predict a finish is an estimate. The checks show its averages are calculated correctly, not that the forecast will be right.
 
 5. My SQL join and my AI step
+The tables and how they connect
 
-The SQL join (the search cell in app.py):
+The same diagram is drawn live in the product (app.py, lines 118 to 217). A line joins two tables that share an ID column. The fork at the results and lap_times end means many: one driver has many results, and one race has many lap times. PK marks the column that identifies a row, and FK marks a column that points at a row in another table. Only the columns the product uses are drawn. races.circuitId and results.constructorId are IDs of circuits and teams, and those lookup tables are not loaded.
+
+driverId
+raceId
+statusId
+driverId
+raceId
+drivers
+int
+driverId
+PK
+text
+forename
+text
+surname
+text
+code
+text
+nationality
+date
+dob
+results
+int
+resultId
+PK
+int
+raceId
+FK
+int
+driverId
+FK
+int
+statusId
+FK
+int
+constructorId
+int
+grid
+int
+positionOrder
+decimal
+points
+int
+laps
+races
+int
+raceId
+PK
+int
+year
+int
+round
+int
+circuitId
+text
+name
+date
+date
+status
+int
+statusId
+PK
+text
+status
+lap_times
+int
+raceId
+PK,FK
+int
+driverId
+PK,FK
+int
+lap
+PK
+int
+position
+int
+milliseconds
+The SQL join
+
+The query below counts wins per driver by joining results to drivers. It is in the "most wins" check (app.py, lines 434 to 459). The AI step writes queries like it when a user asks a question. The Race story chart uses a second join, lap_times to drivers, with the race chosen by the user passed in as a ? value (app.py, lines 232 to 257).
 
 sql
 SELECT d.forename || ' ' || d.surname AS driver, COUNT(*) AS wins
@@ -53,7 +144,9 @@ LIMIT 1;
 
 The results table has one row per driver per race, and it stores only a driver ID. The join matches each result to a driver's name through driverId, so the answer shows "Lewis Hamilton" instead of a number. positionOrder = 1 keeps only wins, and GROUP BY with COUNT(*) adds them up for each driver.
 
-The AI step (question_to_sql in app.py): the function reads the database's table and column names, sends them with the user's question to a model through OpenRouter, and asks for one DuckDB SELECT query. It removes any code fences from the reply and returns the SQL. A second function, run_select, only runs the query if it is a single SELECT statement and returns at most 200 rows, so a question can't change or delete data.
+The AI step
+
+question_to_sql and run_select (app.py, lines 50 to 89): the function reads the database's table and column names, sends them with the user's question to a model through OpenRouter, and asks for one DuckDB SELECT query. It removes any code fences from the reply and returns the SQL. A second function, run_select, only runs the query if it is a single SELECT statement and returns at most 200 rows, so a question can't change or delete data.
 
 Why the product needs the AI step: most F1 fans don't know SQL. Without the AI step, they could only use the dropdowns I built. With it, they can ask any question the data can answer, and because the SQL is shown, they can copy it, change a number (top 5 to top 10), and run it again.
 
