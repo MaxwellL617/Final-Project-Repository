@@ -32,7 +32,7 @@ Data source: Formula 1 World Championship (1950–2026) by Atharv Ranjan, CC0 Pu
 
 3. The person who tried it
 
-Walker, a friend who follows F1, is who I gave the final render to who was able to experiment and ask questions about different drivers and different races as well as get some interesting insights about different races from the visualizatoins and interactive predictor.
+Walker, a friend who follows F1, is the person I gave the final render to who was able to experiment and ask questions about different drivers and different races as well as get some interesting insights about different races from the visualizations and interactive predictor. He said that he wanted more ways to filter based on driver skill at the bottom so the slider of abilties and weights was changed to have a larger range. Additionally, an ERD diagram was put in because several peoples feedback was they did not know what the tables were or what the connection to other tables was. 
 
 4. How I know these numbers are right
 
