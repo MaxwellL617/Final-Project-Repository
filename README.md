@@ -32,7 +32,7 @@ Data source: Formula 1 World Championship (1950–2026) by Atharv Ranjan, CC0 Pu
 
 3. The person who tried it
 
-Walker, a friend who follows F1, is testing the product before the walkthrough video is recorded. His questions and what I changed afterward will be added here.
+Walker, a friend who follows F1, is who I gave the final render to who was able to experiment and ask questions about different drivers and different races as well as get some interesting insights about different races from the visualizatoins and interactive predictor.
 
 4. How I know these numbers are right
 
